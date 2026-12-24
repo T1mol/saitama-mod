@@ -1,0 +1,21 @@
+﻿{
+  "schemaVersion": 1,
+  "id": "saitamaauramod",
+  "version": "1.0.0",
+  "name": "Saitama Aura Mod",
+  "description": "10 Auras up to Saitama, voxel wall breaking and training mode.",
+  "authors": ["CustomDev"],
+  "contact": {},
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.saitama.auramod.SaitamaAuraMod"],
+    "client": ["com.saitama.auramod.SaitamaAuraClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
