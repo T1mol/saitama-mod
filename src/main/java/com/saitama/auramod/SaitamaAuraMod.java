@@ -93,7 +93,8 @@ public class SaitamaAuraMod implements ModInitializer {
                 if (sp.age % 5 == 0) sync(sp, data);
             }
         });
-        CommandRegistrationCallback.EVENT.register((disp, reg, env) -> disp.register(CommandManager.literal("aura").requires(s -> s.hasPermissionLevel(2))
+                CommandRegistrationCallback.EVENT.register((disp, reg, env) -> disp.register(CommandManager.literal("aura")
+
             .then(CommandManager.literal("set").then(CommandManager.argument("lvl", IntegerArgumentType.integer(1, 10)).executes(c -> {
                 handleAction(c.getSource().getPlayerOrThrow(), 4, IntegerArgumentType.getInteger(c, "lvl")); return 1;
             })))
