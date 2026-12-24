@@ -142,7 +142,6 @@ public class SaitamaAuraMod implements ModInitializer {
                 d.cooldownTicks = 60;
                 if (a == AuraType.WHITE || a == AuraType.WIND) {
                     sp.setVelocity(look.multiply(a == AuraType.WIND ? 2.5 : 1.6).add(0, a == AuraType.WIND ? 0.8 : 0.2, 0));
-                    sp.velocityModified = true;
                 } else if (a == AuraType.FIRE) {
                     FireballEntity fb = new FireballEntity(w, sp, look.multiply(1.5), 3);
                     fb.setPosition(sp.getX() + look.x, sp.getEyeY(), sp.getZ() + look.z);
