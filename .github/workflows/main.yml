@@ -9,6 +9,8 @@ jobs:
         with:
           java-version: '21'
           distribution: 'temurin'
+      - name: Clean BOM characters
+        run: find src -type f -exec sed -i '1s/^\xEF\xBB\xBF//' {} +
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
@@ -20,3 +22,4 @@ jobs:
         with:
           name: SaitamaAuraMod-1.21.11
           path: build/libs/*.jar
+
