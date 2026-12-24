@@ -1,4 +1,4 @@
-﻿package com.saitama.auramod;
+package com.saitama.auramod;
 
 import com.saitama.auramod.client.gui.AdminScreen;
 import com.saitama.auramod.client.gui.AuraMenuScreen;
@@ -15,7 +15,7 @@ import net.minecraft.client.util.InputUtil;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
 import org.lwjgl.glfw.GLFW;
 
 public class SaitamaAuraClient implements ClientModInitializer {
@@ -32,10 +32,11 @@ public class SaitamaAuraClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        toggleModeKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.saitama.mode", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_G, "Saitama Aura Mod"));
-        abilityKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.saitama.ability", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_R, "Saitama Aura Mod"));
-        auraMenuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.saitama.menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_H, "Saitama Aura Mod"));
-        adminMenuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.saitama.admin", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_M, "Saitama Aura Mod"));
+        KeyBinding.Category cat = KeyBinding.Category.create(Identifier.of("saitamaauramod", "keys"));
+        toggleModeKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.saitama.mode", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_G, cat));
+        abilityKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.saitama.ability", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_R, cat));
+        auraMenuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.saitama.menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_H, cat));
+        adminMenuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.saitama.admin", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_M, cat));
 
         ClientPlayNetworking.registerGlobalReceiver(SaitamaAuraMod.SyncHudPayload.ID, (payload, context) -> {
             context.client().execute(() -> {
@@ -72,19 +73,16 @@ public class SaitamaAuraClient implements ClientModInitializer {
         int w = ctx.getScaledWindowWidth();
         int h = ctx.getScaledWindowHeight();
 
-        // 1. Сверху слева: Кулак Сайтамы + множитель
         int alpha = clientCombatMode ? 0xFF000000 : 0x77000000;
         drawSaitamaFist(ctx, 10, 10, clientCombatMode);
         String multStr = (clientMultiplier == (long) clientMultiplier) ? String.format("%dx", (long) clientMultiplier) : String.format("%.1fx", clientMultiplier);
         ctx.drawTextWithShadow(client.textRenderer, multStr, 30, 14, alpha | 0xFFD700);
 
-        // 2. Снизу по центру (над опытом между ХП и сытостью): голое число Силы
         String strText = String.valueOf(clientStrength);
         int textW = client.textRenderer.getWidth(strText);
         int color = clientAuraId > 0 ? AuraType.byId(clientAuraId).color : 0xFFFFFF;
         ctx.drawTextWithShadow(client.textRenderer, strText, (w - textW) / 2, h - 49, 0xFF000000 | color);
 
-        // 3. Снизу слева: Ванильный слот режима (Земля <-> Кулак)
         int leftSlotX = 10;
         int leftSlotY = h - 30;
         drawVanillaSlot(ctx, leftSlotX, leftSlotY, clientCombatMode);
@@ -94,9 +92,8 @@ public class SaitamaAuraClient implements ClientModInitializer {
             ctx.drawItem(new ItemStack(Items.GRASS_BLOCK), leftSlotX + 3, leftSlotY + 3);
         }
 
-        // 4. Снизу справа: Слоты способностей снизу вверх (скрыты в обычном режиме!)
         if (clientCombatMode && clientAuraId > 0) {
-            int slotsCount = (clientAuraId == 10) ? 2 : 1; // На Сайтаме 2 слота: R и Shift+R
+            int slotsCount = (clientAuraId == 10) ? 2 : 1;
             for (int i = 0; i < slotsCount; i++) {
                 int sx = w - 32;
                 int sy = h - 30 - (i * 24);
@@ -118,7 +115,10 @@ public class SaitamaAuraClient implements ClientModInitializer {
         ctx.fill(x + 1, y + 1, x + 21, y + 21, 0xFF8B8B8B);
         ctx.fill(x + 2, y + 2, x + 20, y + 20, 0xFF373737);
         if (active) {
-            ctx.drawBorder(x, y, 22, 22, 0xFFFF3333);
+            ctx.fill(x, y, x + 22, y + 1, 0xFFFF3333);
+            ctx.fill(x, y + 21, x + 22, y + 22, 0xFFFF3333);
+            ctx.fill(x, y, x + 1, y + 22, 0xFFFF3333);
+            ctx.fill(x + 21, y, x + 22, y + 22, 0xFFFF3333);
         }
     }
 
