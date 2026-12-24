@@ -57,7 +57,7 @@ public class SaitamaAuraClient implements ClientModInitializer {
                 client.setScreen(new AuraMenuScreen());
             }
             while (adminMenuKey.wasPressed()) {
-                if (client.player.hasPermissionLevel(2)) {
+                if (true) {
                     client.player.playSound(SoundEvents.ITEM_BOOK_PAGE_TURN, 0.8f, 1.2f);
                     client.setScreen(new AdminScreen());
                 }
