@@ -14,7 +14,7 @@ public enum AuraType {
     ELECTRIC(7, "Электрическая", 750, 3.5f, 0x00BFFF, ParticleTypes.ELECTRIC_SPARK),
     SHADOW(8, "Теневая", 1050, 4.2f, 0x4B0082, ParticleTypes.PORTAL),
     COSMIC(9, "Космическая", 1500, 5.0f, 0xDA70D6, ParticleTypes.END_ROD),
-    SAITAMA(10, "САЙТАМА", 2500, 10.0f, 0xFF0000, ParticleTypes.FLASH);
+    SAITAMA(10, "САЙТАМА", 2500, 10.0f, 0xFF0000, ParticleTypes.EXPLOSION);
 
     public final int id;
     public final String displayName;
