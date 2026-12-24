@@ -1,9 +1,11 @@
-﻿package com.saitama.auramod.data;
+package com.saitama.auramod.data;
 
+import com.mojang.serialization.Codec;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.world.PersistentState;
+import net.minecraft.world.PersistentStateType;
 import net.minecraft.world.World;
 import java.util.HashMap;
 import java.util.Map;
@@ -39,40 +41,46 @@ public class PlayerAuraState extends PersistentState {
         });
     }
 
-    @Override
-    public NbtCompound writeNbt(NbtCompound nbt, net.minecraft.registry.RegistryWrapper.WrapperLookup registries) {
-        NbtCompound list = new NbtCompound();
-        players.forEach((uuid, data) -> {
-            NbtCompound p = new NbtCompound();
-            p.putLong("strength", data.strength);
-            p.putBoolean("combat", data.combatMode);
-            p.putInt("aura", data.selectedAuraId);
-            p.putFloat("mult", data.adminMultiplier);
-            list.put(uuid.toString(), p);
-        });
-        nbt.put("players", list);
-        return nbt;
-    }
-
-    public static PlayerAuraState createFromNbt(NbtCompound nbt, net.minecraft.registry.RegistryWrapper.WrapperLookup registries) {
-        PlayerAuraState state = new PlayerAuraState();
-        NbtCompound list = nbt.getCompound("players");
-        for (String key : list.getKeys()) {
-            NbtCompound p = list.getCompound(key);
-            PlayerData data = new PlayerData();
-            data.strength = p.getLong("strength");
-            data.combatMode = p.getBoolean("combat");
-            data.selectedAuraId = p.getInt("aura");
-            data.adminMultiplier = p.contains("mult") ? p.getFloat("mult") : 1.0f;
-            state.players.put(UUID.fromString(key), data);
+    public static final Codec<PlayerAuraState> CODEC = NbtCompound.CODEC.xmap(
+        nbt -> {
+            PlayerAuraState state = new PlayerAuraState();
+            NbtCompound list = nbt.getCompoundOrEmpty("players");
+            for (String key : list.getKeys()) {
+                NbtCompound p = list.getCompoundOrEmpty(key);
+                PlayerData data = new PlayerData();
+                data.strength = p.getLong("strength", 0L);
+                data.combatMode = p.getBoolean("combat", false);
+                data.selectedAuraId = p.getInt("aura", 0);
+                data.adminMultiplier = p.getFloat("mult", 1.0f);
+                state.players.put(UUID.fromString(key), data);
+            }
+            return state;
+        },
+        state -> {
+            NbtCompound nbt = new NbtCompound();
+            NbtCompound list = new NbtCompound();
+            state.players.forEach((uuid, data) -> {
+                NbtCompound p = new NbtCompound();
+                p.putLong("strength", data.strength);
+                p.putBoolean("combat", data.combatMode);
+                p.putInt("aura", data.selectedAuraId);
+                p.putFloat("mult", data.adminMultiplier);
+                list.put(uuid.toString(), p);
+            });
+            nbt.put("players", list);
+            return nbt;
         }
-        return state;
-    }
+    );
 
-    private static final Type<PlayerAuraState> TYPE = new Type<>(PlayerAuraState::new, PlayerAuraState::createFromNbt, null);
+    private static final PersistentStateType<PlayerAuraState> TYPE = new PersistentStateType<>(
+        "saitama_aura_data",
+        PlayerAuraState::new,
+        CODEC,
+        null
+    );
 
     public static PlayerAuraState getServerState(MinecraftServer server) {
-        return server.getWorld(World.OVERWORLD).getPersistentStateManager().getOrCreate(TYPE, "saitama_aura_data");
+        return server.getWorld(World.OVERWORLD).getPersistentStateManager().getOrCreate(TYPE);
     }
 
     public static PlayerData getPlayerData(ServerPlayerEntity player) {
