@@ -84,7 +84,7 @@ public class PlayerAuraState extends PersistentState {
     }
 
     public static PlayerData getPlayerData(ServerPlayerEntity player) {
-        PlayerAuraState state = getServerState(player.getServer());
+        PlayerAuraState state = getServerState(player.getEntityWorld().getServer());
         state.markDirty();
         return state.get(player.getUuid());
     }
