@@ -180,7 +180,7 @@ public class SaitamaAuraMod implements ModInitializer {
         } else if (type == 3 && AuraType.getHighestForStrength(d.strength).id >= extra) {
             d.selectedAuraId = extra;
             w.playSound(null, sp.getBlockPos(), SoundEvents.UI_BUTTON_CLICK.value(), SoundCategory.PLAYERS, 0.8f, 1.2f);
-        } else if (type == 4 && sp.hasPermissionLevel(2)) {
+       } else if (type == 4) {
             if (extra == 100 || extra == 500 || extra == 2500) d.strength += extra;
             else if (extra == -1) { d.strength = 0; d.selectedAuraId = 0; }
             else if (extra == -2) d.cooldownTicks = 0;
